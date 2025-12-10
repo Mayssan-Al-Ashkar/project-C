@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Project C Graph Query Engine</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: auto; background-color: #f4f4f9; }
+        h1 { color: #333; }
+        form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input[type="text"], select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; margin-top: 20px; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        pre { background: #eee; padding: 15px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Project C: RAG Graph Query Engine Demo</h1>
+    <p>This simple UI submits a POST request to your n8n workflow to trigger the graph traversal logic.</p>
+
+    <form action="http://localhost:5678/webhook-test/graph-query" method="POST">
+        
+        <label for="query">1. Enter Query (Natural Language):</label>
+        <input type="text" id="query" name="query" value="Which projects support Development Objective 2" size="50" required>
+        
+        <label for="project_select">2. Optional: Select a Quick-Start Node (for easier testing):</label>
+        <select id="project_select" name="project_select">
+            <option value="">-- Start Node --</option>
+            <option value="Which KPIs does Project 1 cover">Project 1 (Forward)</option>
+            <option value="Which projects link to the KPI Road traffic fatalities">Road Traffic Fatalities (Reverse)</option>
+            <option value="Which departments support Development Objective 2">Development Objective 2 (Reverse)</option>
+        </select>
+        
+        <button type="submit">Submit Query & Get Structured JSON</button>
+    </form>
+    
+    <p style="margin-top: 20px;">
+        **Instructions:** Use the form above. The resulting page will be the raw JSON output from your final **Respond to Webhook** node.
+    </p>
+</body>
+</html>
