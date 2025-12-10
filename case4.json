@@ -1,0 +1,110 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/graph-query",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5829a531-0438-4004-9c60-0d613886410a",
+      "name": "Webhook",
+      "webhookId": "ec842be3-3efa-4d67-91ba-47cb0a050d7c"
+    },
+    {
+      "parameters": {
+        "jsCode": "// --- FIX: Safely access userQuery from the input items array ---\n// The input is in items[0].json.body from the Webhook.\nlet userQuery = '';\nif (items && items[0] && items[0].json && items[0].json.body && items[0].json.body.query) {\n    userQuery = items[0].json.body.query;\n} else if (items && items[0] && items[0].json && items[0].json.query) {\n    // Fallback for different webhook data structures\n    userQuery = items[0].json.query;\n} else {\n    // A default query for testing if input fails\n    userQuery = \"Which KPIs does Project 1 cover\"; \n}\n// -----------------------------------------------------------------\n\n\nconst nodesData = {\n    'Project': [\n        \"Project 1-Integrated Urban Mobility Plan\",\n        \"Project 2-National Freight and Logistics Program\",\n        \"Project 3-Public Transport Modernization Initiative\",\n        \"Project 4-Smart Traffic and Signals Optimization Program\",\n        \"Project 5-Sustainable Rural Connectivity Project\",\n        \"Project 1-additional freight linkage\", \n        \"Project 2-additional safety/environment linkage\", \n        \"Project 3-additional rural inclusion linkage\" \n    ],\n    'Department': [ \n        \"Strategic Planning Department\",\n        \"Public Transport Department\",\n        \"Roads and Highways Department\",\n        \"Traffic Management Department\",\n        \"Digital Mobility and Data Department\",\n        \"Logistics and Freight Department\"\n    ],\n    'KPI': [ \n        \"Public transport mode share\",\n        \"Average commute time in urban areas\",\n        \"Road traffic fatalities per 100,000 inhabitants\",\n        \"On-time performance of buses and metro\",\n        \"Freight transit time across key corridors\",\n        \"Utilization rate of logistics hubs\",\n        \"Percentage of signalized intersections with smart control\",\n        \"CO₂ emissions per passenger kilometer\",\n        \"Percentage of population within 500m of public transport\",\n        \"Percentage of paved rural road network\"\n    ],\n    'Development Objective': [ \n        \"Improve safety and reliability of the transport system\",\n        \"Enhance economic competitiveness through efficient freight and logistics\",\n        \"Promote sustainable and low carbon mobility\",\n        \"Improve accessibility and inclusion across urban and rural areas\"\n    ]\n};\n\nconst graph = new Map();\n\nfor (const type in nodesData) {\n    nodesData[type].forEach(name => {\n        graph.set(name.trim(), {\n            name: name.trim(),\n            type: type,\n            edges: [] \n        });\n    });\n}\n\nconst rawMappings = [\n    {\n        project: \"Project 1-Integrated Urban Mobility Plan\",\n        departments: [\"Strategic Planning Department\", \"Public Transport Department\", \"Digital Mobility and Data Department\"],\n        kpis: [\"Public transport mode share\", \"Average commute time in urban areas\", \"On-time performance of buses and metro\", \"Percentage of population within 500m of public transport\"],\n        objectives: [\"Improve safety and reliability of the transport system\", \"Promote sustainable and low carbon mobility\", \"Improve accessibility and inclusion across urban and rural areas\"]\n    },\n    {\n        project: \"Project 2-National Freight and Logistics Program\",\n        departments: [\"Strategic Planning Department\", \"Roads and Highways Department\", \"Logistics and Freight Department\"],\n        kpis: [\"Freight transit time across key corridors\", \"Utilization rate of logistics hubs\", \"CO₂ emissions per passenger kilometer\"],\n        objectives: [\"Enhance economic competitiveness through efficient freight and logistics\", \"Promote sustainable and low carbon mobility\"]\n    },\n    {\n        project: \"Project 3-Public Transport Modernization Initiative\",\n        departments: [\"Public Transport Department\", \"Digital Mobility and Data Department\"],\n        kpis: [\"Public transport mode share\", \"Road traffic fatalities per 100,000 inhabitants\", \"On-time performance of buses and metro\", \"Percentage of population within 500m of public transport\"],\n        objectives: [\"Improve safety and reliability of the transport system\", \"Promote sustainable and low carbon mobility\", \"Improve accessibility and inclusion across urban and rural areas\"]\n    },\n    {\n        project: \"Project 4-Smart Traffic and Signals Optimization Program\",\n        departments: [\"Roads and Highways Department\", \"Traffic Management Department\", \"Digital Mobility and Data Department\"],\n        kpis: [\"Average commute time in urban areas\", \"Road traffic fatalities per 100,000 inhabitants\", \"Percentage of signalized intersections with smart control\"],\n        objectives: [\"Improve safety and reliability of the transport system\", \"Promote sustainable and low carbon mobility\"]\n    },\n    {\n        project: \"Project 5-Sustainable Rural Connectivity Project\",\n        departments: [\"Strategic Planning Department\", \"Roads and Highways Department\"],\n        kpis: [\"Average commute time in urban areas\", \"CO₂ emissions per passenger kilometer\", \"Percentage of paved rural road network\"],\n        objectives: [\"Improve safety and reliability of the transport system\", \"Improve accessibility and inclusion across urban and rural areas\"]\n    },\n    {\n        project: \"Project 1-additional freight linkage\",\n        departments: [\"Logistics and Freight Department\"],\n        kpis: [\"Freight transit time across key corridors\"],\n        objectives: [\"Enhance economic competitiveness through efficient freight and logistics\"]\n    },\n    {\n        project: \"Project 2-additional safety/environment linkage\",\n        departments: [\"Traffic Management Department\", \"Digital Mobility and Data Department\"],\n        kpis: [\"Road traffic fatalities per 100,000 inhabitants\", \"CO₂ emissions per passenger kilometer\"],\n        objectives: [\"Improve safety and reliability of the transport system\", \"Promote sustainable and low carbon mobility\"]\n    },\n    {\n        project: \"Project 3-additional rural inclusion linkage\",\n        departments: [\"Strategic Planning Department\"],\n        kpis: [\"Percentage of paved rural road network\"],\n        objectives: [\"Improve accessibility and inclusion across urban and rural areas\"]\n    }\n];\n\n\nrawMappings.forEach(mapping => {\n    const projectNode = graph.get(mapping.project);\n\n    if (!projectNode) return; \n\n    const createAndLinkEdge = (targets, targetType, label) => {\n        targets.forEach(targetName => {\n            if (graph.has(targetName)) {\n                projectNode.edges.push({ target: targetName, type: targetType, label: label });\n            }\n        });\n    };\n\n    createAndLinkEdge(mapping.departments, 'Department', 'executed_by');\n    createAndLinkEdge(mapping.kpis, 'KPI', 'contributes_to');\n    createAndLinkEdge(mapping.objectives, 'Development Objective', 'supports');\n});\n\nreturn [\n    {\n        json: {\n            graph: Object.fromEntries(graph), \n            userQuery: userQuery\n        }\n    }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8cc78e1b-1ccf-4688-8752-f91fd2abebc0",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = items[0].json;\nconst graph = new Map(Object.entries(inputData.graph));\nconst userQuery = inputData.userQuery;\n\n// --- 1. Enhanced Query Interpretation Logic (Modification 4: Improved NLP) ---\nfunction getTraversalParameters(query) {\n    const lowerQuery = query.toLowerCase();\n    const parameters = {\n        startNodeName: null,\n        targetType: null,\n        relationshipLabel: null\n    };\n\n    // Mapping for core 5 projects to handle short names (\"Project 1\" -> \"Project 1-Integrated Urban Mobility Plan\")\n    const projectLookups = {\n        \"project 1\": \"Project 1-Integrated Urban Mobility Plan\",\n        \"project 2\": \"Project 2-National Freight and Logistics Program\",\n        \"project 3\": \"Project 3-Public Transport Modernization Initiative\",\n        \"project 4\": \"Project 4-Smart Traffic and Signals Optimization Program\",\n        \"project 5\": \"Project 5-Sustainable Rural Connectivity Project\"\n    };\n    \n    // Reverse Mapping for Development Objectives (DO) to simplify parsing, e.g., \"objective 2\"\n    const objectiveLookups = {\n        \"objective 1\": \"Improve safety and reliability of the transport system\",\n        \"objective 2\": \"Enhance economic competitiveness through efficient freight and logistics\",\n        \"objective 3\": \"Promote sustainable and low carbon mobility\",\n        \"objective 4\": \"Improve accessibility and inclusion across urban and rural areas\"\n    };\n\n    // 1a. Identify the Start Node\n    for (const [shortName, fullName] of Object.entries(projectLookups)) {\n        if (lowerQuery.includes(shortName)) {\n            parameters.startNodeName = fullName;\n            break;\n        }\n    }\n    \n    // Fallback for Objectives/KPIs/Departments if no Project is found\n    if (!parameters.startNodeName) {\n        // Check for specific objective short names (e.g., \"objective 2\")\n        for (const [shortName, fullName] of Object.entries(objectiveLookups)) {\n            if (lowerQuery.includes(shortName)) {\n                parameters.startNodeName = fullName;\n                break;\n            }\n        }\n    }\n\n    // Fallback: Check for exact full name matches (e.g., specific KPI/Department)\n    if (!parameters.startNodeName) {\n        for (const [nodeName, nodeData] of graph) {\n            // Check if query contains the full name of any node\n            if (lowerQuery.includes(nodeName.toLowerCase())) {\n                parameters.startNodeName = nodeName;\n                break;\n            }\n        }\n    }\n\n\n    // 1b. Identify the Target Type, favoring synonyms and keywords\n    if (lowerQuery.includes('kpi') || lowerQuery.includes('metrics')) {\n        parameters.targetType = 'KPI';\n        parameters.relationshipLabel = 'contributes_to';\n    } else if (lowerQuery.includes('department') || lowerQuery.includes('departments') || lowerQuery.includes('execute')) {\n        parameters.targetType = 'Department';\n        parameters.relationshipLabel = 'executed_by';\n    } else if (lowerQuery.includes('objective') || lowerQuery.includes('objectives') || lowerQuery.includes('supports')) {\n        parameters.targetType = 'Development Objective';\n        parameters.relationshipLabel = 'supports';\n    } else if (lowerQuery.includes('project') || lowerQuery.includes('projects') || lowerQuery.includes('contribute')) {\n         parameters.targetType = 'Project'; // For reverse queries\n         parameters.relationshipLabel = 'links_to';\n    }\n\n    return parameters;\n}\n\n\n// --- 2. Graph Traversal Logic (Modification 3: Full Reverse Traversal) ---\nfunction traverseGraph(graph, startNodeName, targetType) {\n    const results = new Set();\n    \n    if (!graph.has(startNodeName) || !targetType) {\n        return [];\n    }\n\n    const startNodeData = graph.get(startNodeName);\n\n    // Scenario A: Forward Traversal (e.g., Project -> KPI)\n    if (startNodeData.type === 'Project') {\n        startNodeData.edges.forEach(edge => {\n            if (edge.type === targetType) {\n                results.add(edge.target);\n            }\n        });\n    }\n\n    // Scenario B: Full Reverse Traversal (e.g., KPI -> Project OR Objective -> Department)\n    // We iterate over ALL nodes of the target type (e.g., Projects)\n    // and check if they have a forward edge pointing TO the start node (e.g., the KPI).\n    if (startNodeData.type !== targetType) {\n        \n        for (const [nodeName, nodeData] of graph) {\n            if (nodeData.type === targetType) {\n                // Check if this node (the potential result) has an edge pointing TO the START node\n                const pointsToStart = nodeData.edges.some(edge => edge.target === startNodeName);\n                if (pointsToStart) {\n                    results.add(nodeName);\n                }\n            }\n        }\n    }\n    \n    // Format the results for the structured output\n    const formattedResults = Array.from(results).map(resultName => {\n        const resultNode = graph.get(resultName);\n        \n        let rel = resultNode.type === 'Project' ? \n            'supports/contributes' : // If the result is a project in a reverse search\n            startNodeData.edges.find(e => e.target === resultName)?.label || 'linked'; // Forward search label\n            \n        return {\n            name: resultNode.name,\n            type: resultNode.type,\n            relationship: rel\n        };\n    });\n\n    return formattedResults;\n}\n\n\n// --- 3. Execution ---\nconst params = getTraversalParameters(userQuery);\nconst traversalResults = traverseGraph(graph, params.startNodeName, params.targetType);\n\n\n// --- 4. Return Output ---\nreturn [\n    {\n        json: {\n            // Modification 5: Enhanced Structured Output Data\n            query: userQuery,\n            queryType: `${params.startNodeName} to ${params.targetType} lookup`,\n            startNode: params.startNodeName,\n            targetType: params.targetType,\n            traversalResults: traversalResults,\n            summary: traversalResults.length > 0 \n                ? `${params.startNodeName} is linked to ${traversalResults.length} ${params.targetType}(s).`\n                : `No direct ${params.targetType} relationship found for ${params.startNodeName}.`\n        }\n    }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "cf56faa3-8d95-427f-a439-b8cd1fb86e04",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ \nJSON.stringify(\n  {\n    status: \"success\",\n    query: $json.query,\n    type: $json.queryType,\n    start_node: $json.startNode,\n    result_count: $json.traversalResults.length,\n    results: $json.traversalResults\n  }, \n  null, \n  2\n) \n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "895692b5-d102-4b03-8da1-8348e59faf82",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "8ab30e50-d77e-4a30-9b1c-dfc670c02f13",
+  "meta": {
+    "instanceId": "57e5dbf249498e4829422a96331fb47634e0c35609bb88e66f4edca064422a10"
+  },
+  "id": "ELCCwPzXYg5cNn1h",
+  "tags": []
+}
