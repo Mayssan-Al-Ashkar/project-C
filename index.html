@@ -1,41 +1,161 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Project C Graph Query Engine</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project C – Graph Query Engine</title>
+
     <style>
-        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: auto; background-color: #f4f4f9; }
-        h1 { color: #333; }
-        form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        label { display: block; margin-top: 10px; font-weight: bold; }
-        input[type="text"], select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        button { background-color: #007bff; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; margin-top: 20px; font-size: 16px; }
-        button:hover { background-color: #0056b3; }
-        pre { background: #eee; padding: 15px; border-radius: 4px; overflow-x: auto; }
+        /* --------- Global Styles --------- */
+        body {
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #eef1f7, #f6f8fc);
+            padding: 30px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: #fff;
+            padding: 35px 40px;
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        p.subtitle {
+            font-size: 15px;
+            color: #555;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* --------- Form Inputs --------- */
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            font-size: 15px;
+            border: 1px solid #cdd3df;
+            border-radius: 8px;
+            box-sizing: border-box;
+            background: #fafbff;
+            transition: border-color 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            border-color: #007bff;
+            outline: none;
+            background: #fff;
+        }
+
+        /* --------- Button --------- */
+        button {
+            width: 100%;
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.25s ease;
+        }
+
+        button:hover {
+            background-color: #005ec2;
+        }
+
+        /* --------- Footer Text --------- */
+        .note {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 14px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+        }
     </style>
+
 </head>
 <body>
-    <h1>Project C: RAG Graph Query Engine Demo</h1>
-    <p>This simple UI submits a POST request to your n8n workflow to trigger the graph traversal logic.</p>
 
-    <form action="http://localhost:5678/webhook-test/graph-query" method="POST">
+    <div class="container">
         
-        <label for="query">1. Enter Query (Natural Language):</label>
-        <input type="text" id="query" name="query" value="Which projects support Development Objective 2" size="50" required>
-        
-        <label for="project_select">2. Optional: Select a Quick-Start Node (for easier testing):</label>
-        <select id="project_select" name="project_select">
-            <option value="">-- Start Node --</option>
-            <option value="Which KPIs does Project 1 cover">Project 1 (Forward)</option>
-            <option value="Which projects link to the KPI Road traffic fatalities">Road Traffic Fatalities (Reverse)</option>
-            <option value="Which departments support Development Objective 2">Development Objective 2 (Reverse)</option>
-        </select>
-        
-        <button type="submit">Submit Query & Get Structured JSON</button>
-    </form>
-    
-    <p style="margin-top: 20px;">
-        Instructions: Use the form above. The resulting page will be the raw JSON output from your final Respond to Webhook node.
-    </p>
+        <h1>Project C – RAG Graph Query Engine</h1>
+        <p class="subtitle">
+            Enter a natural-language query or choose a quick preset.  
+            The workflow will return structured JSON from your n8n Webhook.
+        </p>
+        <!-- replace this with your actual -->
+        <form action="http://localhost:5678/webhook-test/graph-query" method="POST">
+
+            <!-- Main Query Input -->
+            <label for="query">Natural Language Query</label>
+            <input 
+                type="text" 
+                id="query" 
+                name="query" 
+                placeholder='e.g., "Which KPIs does Project 1 cover?"'
+                required
+            >
+
+            <!-- Quick Fill Selector -->
+            <label for="preset">Quick Query Presets (Optional)</label>
+            <select id="preset" name="preset">
+                <option value="">-- Select a preset query --</option>
+                <option value="Which KPIs does Project 1 cover?">Project 1 → KPIs</option>
+                <option value="Which projects relate to the KPI Road traffic fatalities?">
+                    KPI: Road Traffic Fatalities → Projects
+                </option>
+                <option value="Which departments support Development Objective 2?">
+                    Objective 2 → Departments
+                </option>
+            </select>
+
+            <button type="submit">Run Query</button>
+        </form>
+
+        <p class="note">The page after submission will display the JSON output from n8n.</p>
+    </div>
+
+    <script>
+        // Auto-fill the main query box when a preset is chosen
+        document.getElementById('preset').addEventListener('change', function() {
+            const queryInput = document.getElementById('query');
+            if (this.value) {
+                queryInput.value = this.value;
+            }
+        });
+    </script>
+
 </body>
 </html>
