@@ -6,7 +6,6 @@
     <title>Project C – Graph Query Engine</title>
 
     <style>
-        /* --------- Global Styles --------- */
         body {
             font-family: "Segoe UI", Roboto, Arial, sans-serif;
             background: linear-gradient(135deg, #eef1f7, #f6f8fc);
@@ -40,7 +39,6 @@
             margin-bottom: 30px;
         }
 
-        /* --------- Form Inputs --------- */
         label {
             display: block;
             margin-top: 20px;
@@ -68,7 +66,6 @@
             background: #fff;
         }
 
-        /* --------- Button --------- */
         button {
             width: 100%;
             background-color: #007bff;
@@ -87,7 +84,6 @@
             background-color: #005ec2;
         }
 
-        /* --------- Footer Text --------- */
         .note {
             margin-top: 25px;
             text-align: center;
@@ -118,7 +114,6 @@
         <!-- replace this with your actual WEBHOOK URL -->
         <form action="http://localhost:5678/webhook-test/graph-query" method="POST">
 
-            <!-- Main Query Input -->
             <label for="query">Natural Language Query</label>
             <input 
                 type="text" 
@@ -128,7 +123,6 @@
                 required
             >
 
-            <!-- Quick Fill Selector -->
             <label for="preset">Quick Query Presets (Optional)</label>
             <select id="preset" name="preset">
                 <option value="">-- Select a preset query --</option>
@@ -148,7 +142,6 @@
     </div>
 
     <script>
-        // Auto-fill the main query box when a preset is chosen
         document.getElementById('preset').addEventListener('change', function() {
             const queryInput = document.getElementById('query');
             if (this.value) {
